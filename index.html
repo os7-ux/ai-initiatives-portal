@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Портал AI-инициатив — прототип</title>
+<style>
+  /* Единая тема: «карьерный» стиль — белый фон, тёмно-синие заголовки, голубой акцент */
+  :root{
+    --bg:#fff; --surface:#fff; --surface-2:#f4f5f7; --text:#1c2536; --title:#00114d; --text-2:#7a8494;
+    --border:#e9ebef; --border-2:#d8dce3; --accent:#00aaff; --accent-2:#0091db; --on-accent:#fff;
+    --ok:#0f7a4a; --ok-bg:#e3f7ec; --warn:#8a5a00; --warn-bg:#fdf1d6; --bad:#b3251f; --bad-bg:#fde8e6;
+    --r:18px; --r-sm:14px; --shadow:none; --pad:20px; --gap:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 22px 72px}
+  a{color:var(--accent-2)} a:hover{color:var(--accent)}
+  header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+         background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+         box-shadow:var(--shadow);padding:14px 18px;margin-bottom:22px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand-mark{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;
+    background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px;letter-spacing:.02em}
+  .brand-sub{display:block;font-size:12.5px;line-height:1.35;margin-top:1px}
+  .fieldlabel{font-size:13px}
+  h1{font-size:19px;margin:0;font-weight:800;color:var(--title);letter-spacing:-.01em}
+  h2{font-size:20px;margin:28px 0 14px;color:var(--title);font-weight:700;letter-spacing:-.01em}
+  h3{font-size:15px;margin:22px 0 10px;color:var(--title);font-weight:700}
+  .h2row{display:flex;align-items:center;gap:12px}
+  .mt{margin-top:28px}
+  .spacer{margin-left:auto}
+  select,input,textarea,button{font:inherit;color:var(--text);background:var(--surface);
+    border:1px solid var(--border-2);border-radius:10px;padding:8px 12px}
+  select,input,textarea{transition:border-color .12s,box-shadow .12s}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(0,170,255,.18)}
+  textarea{width:100%;min-height:64px;resize:vertical}
+  button{cursor:pointer;border-radius:12px;font-weight:600;line-height:1.2;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .12s,border-color .12s}
+  button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  button.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+  button.ghost{background:var(--surface);border-color:var(--border-2);color:var(--title)}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent-2)}
+  button.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+  button.link{background:none;border:none;color:var(--bad);padding:0;text-decoration:underline;font-weight:500}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+        padding:var(--pad);margin-bottom:var(--gap);box-shadow:var(--shadow)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--gap);margin-bottom:22px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+       padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--title);letter-spacing:-.02em}
+  .kpi .l{color:var(--text-2);font-size:12.5px;margin-top:4px;line-height:1.35}
+  .kpi.soft{background:transparent;border-color:var(--border-2);box-shadow:none}
+  .kpi.soft .v{font-size:20px;font-weight:700;color:var(--text-2)}
+  .kpi.hero{grid-column:span 2}
+  .kpi.hero .v{font-size:38px}
+  .v.good,.good{color:var(--ok)}
+  .kpi.good .v{color:var(--ok)} .kpi.alert .v{color:var(--warn)} .kpi.bad .v{color:var(--bad)}
+  .v.alert{color:var(--warn)}
+  .v.bad{color:var(--bad)}
+  .tasks{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+  .task{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
+    border-radius:var(--r-sm);box-shadow:var(--shadow);padding:14px 16px;
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .task.bad{border-left-color:var(--bad)}
+  .task.ok{border-left-color:var(--ok)}
+  .task-main{flex:1 1 420px;min-width:0}
+  .task-title{font-weight:700;color:var(--title);font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .task-text{color:var(--text-2);font-size:13.5px;margin-top:3px;text-wrap:pretty}
+  .task-act{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+  .metrics{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--text-2)}
+  .metrics b{color:var(--title);font-variant-numeric:tabular-nums}
+  .tablewrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+    box-shadow:var(--shadow);overflow:auto;max-height:74vh;margin-bottom:14px}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+  thead th{position:sticky;top:0;z-index:2;text-align:left;color:var(--text-2);font-weight:600;
+    padding:11px 12px;background:var(--surface);border-bottom:1px solid var(--border-2);white-space:nowrap}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tr.row:hover td{background:var(--surface-2)}
+  tr.row.click{cursor:pointer}
+  .srow.click{cursor:pointer}
+  .srow.click:hover .sname{color:var(--accent-2)}
+  .move .kpi{border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;cursor:pointer;
+    transition:border-color .12s,box-shadow .12s}
+  .move .kpi:hover{border-color:var(--accent)}
+  .move .kpi.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,170,255,.18)}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prio{font-weight:700;color:var(--title)}
+  .tcell{min-width:190px}
+  .tname{font-weight:600;color:var(--title);line-height:1.3}
+  .tsub{font-size:11.5px;color:var(--text-2);margin-top:2px;font-variant-numeric:tabular-nums}
+  .tsub.good{color:var(--ok);font-weight:600}
+  .sbx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent-2)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;
+        background:var(--surface-2);color:var(--text-2);white-space:nowrap;border:none}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .muted{color:var(--text-2)}
+  .flag{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
+        padding:12px 16px;border-radius:var(--r-sm);margin-bottom:10px;font-size:13.5px;
+        box-shadow:var(--shadow);text-wrap:pretty}
+  .flag.bad{border-left-color:var(--bad)}
+  .flag.ok{border-left-color:var(--ok)}
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:7px 16px;font-size:13.5px}
+  .kv dt{color:var(--text-2)} .kv dd{margin:0}
+  .f{margin-bottom:12px}
+  .f label{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px}
+  .f input,.f select{width:100%}
+  .f input[type=checkbox]{width:auto;margin-right:8px;vertical-align:-1px}
+  .f label.inline{display:flex;align-items:flex-start;gap:2px;font-size:14px;color:var(--text)}
+  .hint{font-size:12.5px;color:var(--text-2);margin-top:5px;text-wrap:pretty}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;
+       background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px}
+  .stagebar{height:20px;background:var(--accent);border-radius:6px;min-width:3px}
+  .srow{display:flex;align-items:center;gap:12px;margin-bottom:7px}
+  .srow:last-child{margin-bottom:0}
+  .sname{width:170px;flex:none;font-size:13px;color:var(--text-2)}
+  .hist{font-size:12.5px;color:var(--text-2);border-left:2px solid var(--border-2);
+        padding-left:10px;margin-top:5px}
+  .histwrap{margin-top:18px}
+  .form .fs{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+  .form .fs:first-of-type{border-top:none;padding-top:0;margin-top:10px}
+  .fs-h{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+        color:var(--accent-2);margin-bottom:10px}
+  .form-h{margin:0}
+  .formbar{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .sbx-card{margin-top:18px;padding:16px;border:1px solid var(--border);
+    border-radius:var(--r-sm);background:var(--surface-2)}
+  .sbx-h{margin:0 0 10px;display:flex;gap:8px;align-items:center}
+  .sbx-act{margin-top:12px}
+  .sbx-cta{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .sbx-cta .hint{margin-top:0;flex:1 1 260px}
+  .tel-wrap{margin-top:14px;padding-top:12px;border-top:1px solid var(--border-2)}
+  .tel-cap{font-size:12px;color:var(--text-2);margin-bottom:8px}
+  .tel{display:grid;grid-template-columns:minmax(150px,auto) 1fr minmax(120px,auto);
+       gap:0 18px;font-size:13.5px;align-items:baseline}
+  .tel-hd{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-2);
+    padding-bottom:6px;border-bottom:1px solid var(--border-2);margin-bottom:6px}
+  .tel-k{color:var(--text-2);padding:5px 0}
+  .tel-v{color:var(--title);padding:5px 0;font-variant-numeric:tabular-nums}
+  .tel-s{color:var(--text-2);font-size:11.5px;padding:6px 0;text-align:right}
+  @media (max-width:920px){
+    .two{grid-template-columns:1fr}
+    .kpi.hero{grid-column:span 1}
+    .tel{grid-template-columns:1fr auto}
+    .tel-hd:nth-child(3),.tel-s{display:none}
+  }
+  /* Типографика и формы «карьерного» стиля: крупные заголовки, кнопки-пилюли */
+  body{background:var(--bg)}
+  .wrap{max-width:1200px}
+  header{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:16px 0;margin-bottom:28px}
+  .brand-mark{border-radius:50%}
+  h1{font-size:20px}
+  h2{font-size:34px;line-height:1.12;margin:38px 0 18px;font-weight:800;letter-spacing:-.025em}
+  h3{font-size:20px;margin:30px 0 14px;font-weight:800;letter-spacing:-.02em}
+  button{border-radius:999px;padding:9px 18px}
+  button.sm{border-radius:999px}
+  select,input,textarea{border-radius:12px}
+  .kpi{border:none;border-radius:0;padding:0 0 0 18px;border-left:1px solid var(--border);box-shadow:none}
+  .kpi .v{font-size:30px;font-weight:800}
+  .kpi.hero{padding-left:0;border-left:none}
+  .kpi.hero .v{font-size:56px;line-height:1;letter-spacing:-.035em;color:var(--title)}
+  .kpi.hero.good .v{color:#0f7a4a} .kpi.hero.alert .v{color:#b56a00} .kpi.hero.bad .v{color:var(--bad)}
+  .kpi.hero .l{font-size:14px;margin-top:8px;max-width:34ch}
+  .kpi.soft{opacity:.75}
+  .grid{gap:24px;align-items:start;margin-bottom:30px}
+  .task{border:1px solid var(--border);border-left-width:1px;border-radius:var(--r);box-shadow:none;padding:18px 20px}
+  .task:hover{border-color:var(--border-2);background:#fbfcfd}
+  .task.bad{border-color:#f6d9d6} .task.ok{border-color:#d6efe1}
+  .task-title{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .flag{border-left-width:1px;box-shadow:none;border-radius:var(--r);padding:14px 18px}
+  .tablewrap{border-radius:var(--r);box-shadow:none}
+  thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+  td{padding:14px 12px}
+  tr.row:hover td{background:#f7fbff}
+  .pill{background:var(--surface-2);color:var(--text-2);padding:4px 12px}
+  .bar{border-radius:999px;padding:8px 16px;box-shadow:none}
+  .fs-h{color:var(--title);font-size:12px}
+  .sbx-card{background:#f7fbff;border-color:#d8ecf9;border-radius:var(--r)}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0b1220;--surface:#0f1a2b;--surface-2:#182740;--title:#f2f6fc;--border:#1e2d44;--border-2:#2d3f5b;
+          --text:#e6edf5;--text-2:#93a4b8;--accent:#00aaff;--accent-2:#4cc3ff;--on-accent:#04121f;
+          --ok:#5fd39b;--ok-bg:#123528;--warn:#e8b45c;--warn-bg:#3a2c11;--bad:#ff8f85;--bad-bg:#3d1d1b}
+    button.ghost{background:var(--surface-2)}
+    .task:hover{background:#132133}
+    tr.row:hover td{background:#132133}
+    .sbx-card{background:#132133;border-color:#22405c}
+    .kpi.hero.good .v{color:var(--ok)} .kpi.hero.alert .v{color:var(--warn)}
+    .task.bad{border-color:#5a2a27} .task.ok{border-color:#1d4a33}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ==========================================================================
+   Портал AI-инициатив — кликабельный прототип
+   Хранение: localStorage (данные переживают перезагрузку).
+   Данные синтетические, генерируются один раз при первом открытии.
+   ========================================================================== */
+
+const RATE = 1500;                       // ₽ за час рутины — для перевода часов в деньги
+const COST_DAY = 15000;                  // ₽ за человекодень команды — для стоимости шага
+const STAGES = ["идея","прототип","пилот (PoC) с замером","внедрено","эффект подтверждён","остановлена"];
+const STALE_WARN = 21, STALE_BAD = 45;   // дней без обновления
+
+/* Стадии, которые выставляются только решением руководителя: «эффект подтверждён» —
+   по результату замера, «остановлена» — исходом замера или остановкой с обязательной
+   причиной на любой стадии. Чемпион их вручную не ставит и не снимает. */
+const DECIDED_STAGES = ["эффект подтверждён","остановлена"];
+/* Гейт качества: выше этих стадий без метрики качества не подняться */
+const QUALITY_GATED = ["пилот (PoC) с замером","внедрено"];
+
+const MODELS = ["Нет","облачная LLM","внутренняя LLM"];   // использование ИИ в решении
+const DATACLASS = ["открытые","внутренние","персональные/конфиденциальные"];
+
+/* Слаги подразделений для канонического имени песочницы «функция-приложение» */
+const DEPT_SLUG = {"Поддержка":"support","Финансы":"fin","HR":"hr","Закупки":"procure",
+  "Юристы":"legal","Логистика":"logistics","Продажи":"sales","Маркетинг":"mkt",
+  "Бухгалтерия":"acc","ИТ-эксплуатация":"itops"};
+const SBX_TYPES = ["приложение","сценарий n8n","нестандартный сервис"];
+const SBX_DAYS = 30;
+
+/* ---------- справочники ---------- */
+const DEPTS = ["Поддержка","Финансы","HR","Закупки","Юристы",
+               "Логистика","Продажи","Маркетинг","Бухгалтерия","ИТ-эксплуатация"];
+
+const NAMES = ["Ирина К.","Павел Д.","Настя Р.","Олег В.","Марина С.","Сергей М.","Дарья Л.",
+  "Игорь Т.","Алексей П.","Ольга Н.","Тимур А.","Вера Ш.","Денис Ю.","Юлия Б.","Роман Г.",
+  "Ксения Ф.","Артём З.","Лиана М.","Никита Е.","Полина В.","Максим И.","Света О.","Егор Ч.",
+  "Анна Т.","Виктор Л.","Дина С.","Кирилл Н.","Мария Ж.","Антон Р.","Елена К."];
+
+const TITLES = {
+  "Поддержка":["Черновики ответов на типовые обращения","Автотегирование обращений по темам",
+               "Суммаризация диалога при эскалации","Поиск похожих обращений в истории",
+               "Выявление повторных обращений одного клиента"],
+  "Финансы":["Разбор входящих счетов","Сверка платежей с договорами",
+             "Прогноз кассового разрыва","Классификация расходов по статьям",
+             "Проверка реквизитов перед оплатой"],
+  "HR":["Скрининг откликов по формальным критериям","Ответы на вопросы по кадровым политикам",
+        "Сводка по кандидату перед интервью","Анализ причин увольнений по exit-интервью",
+        "Подбор внутренних кандидатов на вакансию"],
+  "Закупки":["Сравнение коммерческих предложений","Проверка контрагентов по открытым данным",
+             "Черновики технических заданий","Мониторинг цен поставщиков",
+             "Проверка спецификаций на соответствие заявке"],
+  "Юристы":["Проверка договоров на отклонения от шаблона","Поиск по судебной практике",
+            "Черновики доверенностей","Классификация входящих претензий",
+            "Извлечение сроков и обязательств из договоров"],
+  "Логистика":["Классификация претензий по причинам","Прогноз срока доставки",
+               "Разбор транспортных накладных","Проверка маршрутных листов",
+               "Поиск расхождений в актах перевозчиков"],
+  "Продажи":["Резюме звонков и следующий шаг в CRM","Подготовка коммерческих предложений",
+             "Скоринг входящих лидов","Черновики писем клиентам",
+             "Подсказки по возражениям во время звонка","Заполнение карточки сделки по звонку",
+             "Сводка по клиенту перед встречей","Черновики протоколов встреч"],
+  "Маркетинг":["Генерация вариантов объявлений","Анализ отзывов о продукте",
+               "Черновики контент-плана","Разметка обращений в соцсетях",
+               "Сводка по упоминаниям конкурентов"],
+  "Бухгалтерия":["Ответы на вопросы по внутренним регламентам","Разбор авансовых отчётов",
+                 "Сверка актов с контрагентами","Пояснения к отчётности",
+                 "Проверка первичных документов на комплектность"],
+  "ИТ-эксплуатация":["Разбор падений сборок","Контроль версий библиотек",
+                     "Черновики постмортемов","Классификация инцидентов",
+                     "Поиск дублирующихся оповещений мониторинга"],
+};
+
+/* Реестр чемпионов: по три на подразделение. Часть из них ещё не завела
+   ни одной инициативы — это реальная ситуация и отдельная метрика внедрения. */
+const ROSTER = DEPTS.flatMap((d,i) => [0,1,2].map(k => ({ name: NAMES[i*3+k], dept: d })));
+
+const PROBLEMS = [
+  "операция выполняется вручную и занимает существенную долю рабочего дня",
+  "данные переносятся между системами руками, из-за чего копятся ошибки",
+  "сотрудники повторно отвечают на одни и те же вопросы",
+  "документы вычитываются целиком, хотя меняется малая часть",
+  "результат зависит от одного человека, знания не зафиксированы",
+];
+
+const QUALITY = [
+  "доля результатов, принятых без правок; порог 70%",
+  "точность извлечения полей на размеченной выборке; порог 95%",
+  "совпадение с ручной разметкой на 300 случаях; порог 85%",
+  "доля ответов, подтверждённых экспертом; порог 80%",
+  "не определена",
+];
+
+/* ---------- генерация синтетики (детерминированная) ---------- */
+function lcg(seed){ let s = seed; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; }
+
+function seedData(){
+  const rnd = lcg(20260814);
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const today = new Date("2026-08-18T00:00:00");
+  const out = [];
+  let n = 1;
+
+  DEPTS.forEach((dept, di) => {
+    const mine = ROSTER.filter(c => c.dept === dept);
+    // Распределение владельцев неравномерное намеренно — на ровной сетке сводки
+    // ничего не показывают. Продажи: перегруженный чемпион (7 из 8 — роль дали
+    // не тем). Юристы: один ведёт всё, двое из реестра молчат. Маркетинг и
+    // ИТ-эксплуатация меньше остальных — программы в подразделениях разного размера.
+    const OWNERS_BY_DEPT = {
+      "Продажи":         [0,0,0,0,0,0,0,1],
+      "Юристы":          [0,0,0,0,0],
+      "Маркетинг":       [0,0,1,1],
+      "ИТ-эксплуатация": [0,1,1],
+    };
+    const pattern = OWNERS_BY_DEPT[dept] || [0,0,0,1,1];
+    TITLES[dept].slice(0, pattern.length).forEach((title, ti) => {
+      const champ = mine[pattern[ti]].name;
+      // Воронка задаётся явно, чтобы на демонстрации были заполнены все стадии:
+      // в каждом подразделении три инициативы на ранних стадиях, одна внедрена
+      // и ждёт подтверждения эффекта, одна уже подтверждена.
+      // Живая динамика для демо: часть инициатив создана, сменила стадию или
+      // подтверждена в последние 30 дней — плитки «Движение» не должны пустовать
+      const freshNew = ti === 0 && di % 3 === 2;
+      const freshMove = ti === 1 && di % 2 === 0;
+      const freshConfirm = ti === 4 && di % 3 === 0;
+      const stageIdx = freshNew ? 0 : freshMove ? 1 + Math.floor(rnd()*2)
+                     : ti === 3 ? 3 : ti === 4 ? 4 : Math.floor(rnd() * 3);
+      const stage = STAGES[stageIdx];
+      // Дошедшие до внедрения обычно крупнее: мелкие инициативы редко доводят до конца.
+      // Масштабы выбраны так, чтобы выдерживать деление на ставку: максимум одной
+      // инициативы ≈ 240 ч/мес (полтора человека), портфель ≈ 30–50 млн ₽/год —
+      // правдоподобно для компании в несколько тысяч сотрудников
+      const OPS = [100, 200, 400, 600, 900, 1200];
+      const ops = OPS[stageIdx >= 3 ? 2 + Math.floor(rnd()*4) : Math.floor(rnd()*5)];
+      // Эффект: время операции до и после автоматизации; экономия = ops × (до − после)
+      const minBefore = [3,4,6,8,10,12,15][Math.floor(rnd()*7)];
+      const minAfter = Math.max(1, Math.round(minBefore * (0.2 + rnd()*0.25)));
+      // У «прогнозов» эффект не в экономии времени — прямая оценка в часах-эквиваленте
+      const effectType = title.startsWith("Прогноз") ? "другой" : "экономия времени";
+      const conf = [0.2,0.5,0.8,1.0][Math.min(3, Math.floor(rnd()*2) + Math.min(2, stageIdx))];
+      const effort = 3 + Math.floor(rnd()*18);
+      const staleDays = Math.floor(Math.pow(rnd(), 0.7) * 75);       // многие давно не трогали
+      const upd = new Date(today); upd.setDate(upd.getDate() - staleDays);
+      const created = new Date(upd); created.setDate(created.getDate() - 30 - Math.floor(rnd()*160));
+      // Метрика качества: до пилота может отсутствовать; с пилота — гейт требует её,
+      // поэтому у продвинутых стадий она задана всегда
+      const quality = stageIdx <= 1
+        ? (rnd() < 0.5 ? "не определена" : pick(QUALITY.filter(q => q !== "не определена")))
+        : pick(QUALITY.filter(q => q !== "не определена"));
+      const confirmedHours = stageIdx === 4 ? Math.round(ops*(minBefore-minAfter)/60 * (0.5 + rnd()*0.35)) : 0;
+      // Стадия менялась не позже последнего обновления данных
+      const since = new Date(upd); since.setDate(since.getDate() - Math.floor(rnd()*45));
+      if (freshNew) {
+        upd.setTime(today.getTime() - (di % 5) * 86400000);
+        created.setTime(today.getTime() - (5 + di % 10) * 86400000);
+        since.setTime(created.getTime());
+      } else if (freshMove || freshConfirm) {
+        since.setTime(today.getTime() - (3 + (di * 2) % 15) * 86400000);
+      }
+      // В каждом третьем подразделении одна ранняя инициатива остановлена решением руководителя —
+      // портфель должен показывать и отрицательные решения, иначе воронка выглядит как «всё растёт»
+      const stopped = ti === 2 && di % 3 === 1;
+      // Сопровождение: подписки, токены, инфраструктура. У внедрённых заметно выше
+      const runCost = stageIdx >= 3 ? Math.round((3000 + rnd()*22000)/500)*500
+                                    : Math.round((rnd()*4000)/500)*500;
+
+      // У половины внедрённых инициатив уже есть песочница — чтобы телеметрию
+      // было видно в демо без создания новой
+      const sbx = ti === 3 && di % 2 === 0
+        ? { slug: `${DEPT_SLUG[dept]}-ai-${String(n).padStart(3,"0")}`,
+            type: SBX_TYPES[0], db: true, extendedDays: 0,
+            created: iso(new Date(today.getTime() - (20 + di*3) * 86400000)) }
+        : null;
+
+      out.push({
+        id: "AI-" + String(n++).padStart(3,"0"),
+        title, dept, champ,
+        ...(sbx ? { sandbox: sbx } : {}),
+        stage: stopped ? "остановлена" : stage,
+        problem: pick(PROBLEMS),
+        ops, minBefore, minAfter, effectType,
+        effectDesc: effectType === "другой" ? "точнее планирование — меньше срочных решений и штрафов" : "",
+        effectHours: effectType === "другой" ? Math.round(ops * (minBefore - minAfter) / 60) : 0,
+        conf, effort, runCost,
+        model: pick(["Нет","Нет","Нет","облачная LLM","облачная LLM","внутренняя LLM"]),
+        dataClass: pick(DATACLASS.concat(DATACLASS.slice(0,2))),
+        quality,
+        golden: quality !== "не определена" && rnd() > 0.35,
+        confirmedHours,
+        createdAt: iso(created),
+        updatedAt: iso(upd),
+        stageSince: iso(since),
+        history: stopped
+          ? [{ d: iso(upd), t: "замер: эффект не подтвердился — остановлена решением руководителя" },
+             { d: iso(created), t: "инициатива заведена" }]
+          : [{ d: iso(created), t: "инициатива заведена" }],
+      });
+    });
+  });
+
+  // Рукотворные аномалии — то, что сводки должны уметь показывать (на ровных
+  // данных они не показывают ничего):
+  // Финансы: всё старше 80 дней — столбец «устаревших» в разбивке получает адрес
+  out.filter(i => i.dept === "Финансы").forEach((i, k) => {
+    const upd = new Date(today); upd.setDate(upd.getDate() - (82 + k*9));
+    i.updatedAt = iso(upd);
+    const since = new Date(upd); since.setDate(since.getDate() - 15 - k*6);
+    i.stageSince = iso(since);
+  });
+  // Маркетинг: всё свежее 10 дней — контраст медианы возраста между подразделениями
+  out.filter(i => i.dept === "Маркетинг").forEach((i, k) => {
+    const upd = new Date(today); upd.setDate(upd.getDate() - (1 + k*2));
+    i.updatedAt = iso(upd);
+  });
+  // Одна инициатива застряла на «прототипе» на 200 дней — история и время
+  // на стадии должны показывать и такое
+  const stuck = out.find(i => i.title === "Сверка платежей с договорами");
+  if (stuck && stuck.stage !== "остановлена") {
+    stuck.stage = "прототип";
+    const s = new Date(today); s.setDate(s.getDate() - 200);
+    stuck.stageSince = iso(s);
+    const c = new Date(today); c.setDate(c.getDate() - 240);
+    stuck.createdAt = iso(c);
+  }
+  return out;
+}
+
+/* ---------- хранилище ---------- */
+const KEY = "ai-portfolio-v9";   // v9: реалистичные масштабы и распределение; названия инициатив причёсаны
+let DATA = [];
+
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { DATA = JSON.parse(raw); return; }
+  } catch(e) { /* приватный режим — работаем в памяти */ }
+  DATA = seedData(); persist();
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(DATA)); } catch(e) {}
+}
+function resetAll(){
+  if (!confirm("Вернуть демонстрационные данные в исходное состояние?")) return;
+  DATA = seedData(); persist(); render();
+}
+
+/* ---------- расчёты ---------- */
+const TODAY = new Date("2026-08-18T00:00:00");
+/* Дата в местном поясе: toISOString() сдвигает в UTC и до полудня отдаёт вчерашний день */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const days = iso => Math.round((TODAY - new Date(iso)) / 86400000);
+/* Часы экономии в месяц: расчётом из «до/после» либо прямой оценкой-эквивалентом */
+const hoursMonth = i => i.effectType === "другой"
+  ? (i.effectHours || 0)
+  : i.ops * ((i.minBefore || 0) - (i.minAfter || 0)) / 60;
+const claimedYear = i => Math.round(hoursMonth(i) * 12 * RATE);
+const confirmedYear = i => Math.round(i.confirmedHours * 12 * RATE);
+const score = i => (hoursMonth(i) * i.conf) / i.effort;
+const activ = i => i.stage !== "остановлена";              // остановленные не считаются в эффекте
+const runYear = i => (i.runCost || 0) * 12;                // сопровождение: подписки, токены, инфраструктура
+const nettoYear = i => claimedYear(i) - runYear(i);        // нетто-прогноз: от заявленного
+const launchCost = i => i.effort * COST_DAY;               // стоимость следующего шага: время команды
+const money = n => { if (n < 0) return "−" + money(-n);
+  return n >= 1e6 ? (n/1e6).toFixed(1).replace(".",",") + " млн"
+       : n >= 1e3 ? Math.round(n/1e3) + " тыс" : String(n); };
+
+function freshness(i){
+  const d = days(i.updatedAt);
+  if (d >= STALE_BAD)  return { cls:"bad",  label:`без изменений ${d} дн.` };
+  if (d >= STALE_WARN) return { cls:"warn", label:`${d} дн. назад` };
+  return { cls:"ok", label:`${d} дн. назад` };
+}
+function touch(i, text){
+  i.updatedAt = iso(TODAY);
+  i.history.unshift({ d: i.updatedAt, t: text });
+  persist();
+}
+
+/* ---------- состояние ---------- */
+const state = {
+  role: "champ",                       // champ | lead | pm
+  champ: "Дарья Л.",                   // HR — стартовый экран демо
+  dept: "HR",
+  editing: null,                       // id инициативы в режиме правки, либо "new"
+  viewing: null,                       // id инициативы, открытой на просмотр (руководитель, PM)
+  measuring: null,                     // id инициативы с открытой формой замера (руководитель)
+  leadStage: null,                     // фильтр списка руководителя по клику на стадию воронки
+  pmMove: null,                        // фильтр PM по плитке движения: new | moved | confirmed
+  sandboxFor: null,                    // id инициативы с открытой формой заявки на песочницу
+  filterStage: "все",
+  filterDept: "все",
+  onlyStale: false,
+};
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- рендер: шапка ---------- */
+function header(){
+  const champs = ROSTER.map(c => c.name);
+  return `
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">AI</span>
+      <div>
+        <h1>Портал AI-инициатив</h1>
+        <span class="muted brand-sub">прототип · данные синтетические, состояние на 18.08.2026</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <label class="muted fieldlabel">Роль</label>
+    <select id="role">
+      <option value="champ" ${state.role==="champ"?"selected":""}>AI-чемпион</option>
+      <option value="lead"  ${state.role==="lead" ?"selected":""}>Руководитель подразделения</option>
+      <option value="pm"    ${state.role==="pm"   ?"selected":""}>PM программы</option>
+    </select>
+    ${state.role==="champ" ? `<select id="who">${champs.map(c=>`<option ${c===state.champ?"selected":""}>${esc(c)}</option>`).join("")}</select>` : ""}
+    ${state.role==="lead"  ? `<select id="dept">${DEPTS.map(d=>`<option ${d===state.dept?"selected":""}>${esc(d)}</option>`).join("")}</select>` : ""}
+    <button class="ghost" id="reset" title="Вернуть исходные данные">Сброс</button>
+  </header>`;
+}
+
+/* ---------- рабочее место чемпиона ---------- */
+function viewChamp(){
+  const mine = DATA.filter(i => i.champ === state.champ);
+  const act = mine.filter(activ);                     // по остановленным действий не требуется
+  const stale = act.filter(i => days(i.updatedAt) >= STALE_WARN);
+  const noQuality = act.filter(i => i.quality === "не определена" && i.stage !== "идея");
+  const toConfirm = act.filter(i => i.stage === "внедрено");
+
+  // ИБ-флаг из списка дел убран сознательно: чемпион не может «сделать» согласование
+  // кнопкой, а смешивание с делами сбивает. Флаг остаётся у названия в таблице.
+  const todo = [
+    ...stale.map(i => ({i, t:`не обновлялась ${days(i.updatedAt)} дней — подтвердите, что данные актуальны`, cls: days(i.updatedAt)>=STALE_BAD?"bad":""}) ),
+    ...noQuality.map(i => ({i, t:"не задана метрика качества — без неё инициатива не пройдёт дальше прототипа", cls:""})),
+    ...toConfirm.map(i => ({i, t:"внедрено, но эффект не подтверждён — попросите руководителя подтвердить", cls:""})),
+  ];
+
+  return `
+  ${header()}
+  <h2 class="h2row">Кабинет чемпиона · ${esc(state.champ)} · ${esc(ROSTER.find(c=>c.name===state.champ)?.dept || "")}
+    <span class="spacer"></span>
+    <button class="primary" data-new>+ Новая инициатива</button></h2>
+
+  <div class="grid">
+    <div class="kpi hero ${todo.length?"alert":"good"}"><div class="v">${new Set(todo.map(x=>x.i.id)).size}</div><div class="l">требуют моего действия</div></div>
+    <div class="kpi"><div class="v good">${money(act.reduce((a,i)=>a+confirmedYear(i),0))} ₽</div><div class="l">подтверждённый эффект, год</div></div>
+    <div class="kpi soft"><div class="v">${money(act.reduce((a,i)=>a+claimedYear(i),0))} ₽</div><div class="l">заявленный эффект, год</div></div>
+    <div class="kpi soft"><div class="v">${mine.length}</div><div class="l">моих инициатив</div></div>
+  </div>
+
+  <h3>Что от меня ждут</h3>
+  <div class="tasks">
+  ${todo.length ? (() => {
+    // Одна инициатива — одна карточка, даже если дел несколько: иначе список
+    // выглядит как дубли, а счётчик сверху расходится с числом карточек
+    const byIni = [];
+    todo.forEach(x => {
+      let g = byIni.find(y => y.i.id === x.i.id);
+      if (!g) { g = { i: x.i, items: [], cls: "" }; byIni.push(g); }
+      g.items.push(x.t);
+      if (x.cls === "bad") g.cls = "bad";
+    });
+    return byIni.map(g => `
+    <div class="task ${g.cls}">
+      <div class="task-main">
+        <div class="task-title">${esc(g.i.title)}</div>
+        ${g.items.map(t => `<div class="task-text">${t}</div>`).join("")}
+      </div>
+      <div class="task-act">
+        <button class="primary" data-open="${g.i.id}">Актуализировать</button>
+        ${days(g.i.updatedAt) >= STALE_WARN ? `<button class="ghost" data-ok="${g.i.id}">Данные актуальны</button>` : ""}
+      </div>
+    </div>`).join("");
+  })() : `<div class="flag ok">Всё в порядке: данные свежие, метрики заданы.</div>`}
+  </div>
+
+  <h2 class="h2row">Мои инициативы <button class="primary" id="new">+ Новая</button></h2>
+  ${mine.length ? table(mine, true)
+    : `<div class="flag">У вас пока нет инициатив. Заведите первую — это займёт минуту,
+       и она сразу попадёт в сводку подразделения.</div>`}
+  ${state.editing ? editForm() : ""}`;
+}
+
+/* Шорт-лист ближайшего комитета: топ-3 «идей» по приоритету. Чемпион видит бейдж
+   на своей инициативе — «тишины после подачи» нет, статус очереди виден сразу. */
+function committeeCandidates(){
+  return new Set(DATA.filter(activ).filter(i => i.stage === "идея")
+    .sort((a,b) => score(b) - score(a)).slice(0,3).map(i => i.id));
+}
+
+/* ---------- сводка руководителя подразделения ---------- */
+function viewLead(){
+  const list = DATA.filter(i => i.dept === state.dept);
+  const act = list.filter(activ);
+  const stale = act.filter(i => days(i.updatedAt) >= STALE_WARN);
+  const waiting = act.filter(i => i.stage === "внедрено");
+  const claimed = act.reduce((a,i)=>a+claimedYear(i),0);
+  const confirmed = act.reduce((a,i)=>a+confirmedYear(i),0);
+  const med = act.map(i=>days(i.updatedAt)).sort((a,b)=>a-b)[Math.floor(act.length/2)] || 0;
+  const counts = STAGES.map(s => ({ s, n: list.filter(i=>i.stage===s).length }));
+  const max = Math.max(...counts.map(c=>c.n), 1);
+
+  return `
+  ${header()}
+  <h2>Сводка подразделения · ${esc(state.dept)}</h2>
+
+  <div class="grid">
+    <div class="kpi hero good"><div class="v">${money(confirmed)} ₽</div><div class="l">подтверждённый эффект, год</div></div>
+    <div class="kpi"><div class="v ${med>=STALE_WARN?"alert":"good"}">${med} дн.</div>
+      <div class="l">медианный возраст данных</div></div>
+    <div class="kpi soft"><div class="v">${money(claimed)} ₽</div><div class="l">заявленный эффект, год</div></div>
+    <div class="kpi soft"><div class="v">${act.length}</div><div class="l">активных инициатив${list.length>act.length?` (+${list.length-act.length} остановл.)`:""}</div></div>
+  </div>
+
+  <h3>Ждут вашего подтверждения</h3>
+  <div class="tasks">
+  ${waiting.length ? waiting.map(i => `
+    <div class="task">
+      <div class="task-main">
+        <div class="task-title">${esc(i.title)} <span class="pill">${esc(i.champ)}</span></div>
+        <div class="task-text">Внедрено ${days(i.updatedAt)} дн. назад, эффект не подтверждён.
+          Заявлено <b>${money(claimedYear(i))} ₽/год</b> · ${Math.round(hoursMonth(i))} ч/мес.</div>
+        ${state.measuring === i.id ? `
+        <div class="sbx-card" id="mform">
+          <h4 class="sbx-h">Замер по методике «до/после»</h4>
+          <div class="hint" style="margin-bottom:8px">время операции до и после внедрения
+            на реальных случаях × месячный объём; вы подтверждаете результат замера,
+            а не оценку на глаз</div>
+          <div class="two">
+            <div class="f"><label>Фактически сэкономлено, часов/мес</label>
+              <input id="m-hours" type="number" placeholder="результат замера"></div>
+            <div class="f"><label>Комментарий к замеру</label>
+              <input id="m-comment" placeholder="например: 20 операций, замер 4–15 августа"></div>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="primary" data-mconfirm="${i.id}">Подтвердить замер</button>
+            <button class="ghost" data-mreject="${i.id}">Эффект не подтвердился</button>
+            <button class="ghost" data-mcancel>Отмена</button>
+          </div>
+        </div>` : ""}
+      </div>
+      <div class="task-act">
+        ${state.measuring === i.id ? "" : `<button class="primary" data-confirm="${i.id}">Подтвердить эффект</button>
+        <button class="ghost" data-view="${i.id}">Открыть</button>`}
+      </div>
+    </div>`).join("") : `<div class="flag ok">Нет инициатив, ожидающих подтверждения.</div>`}
+  </div>
+
+  <h3 class="mt">Данные устарели</h3>
+  ${stale.length ? `<div class="tablewrap"><table>
+      <thead><tr><th>Инициатива</th><th>Чемпион</th><th>Стадия</th><th>Обновлено</th></tr></thead>
+      <tbody>${stale.sort((a,b)=>days(b.updatedAt)-days(a.updatedAt)).map(i=>`
+        <tr class="row click" data-view="${i.id}"><td>${esc(i.title)}</td><td>${esc(i.champ)}</td>
+        <td><span class="pill">${i.stage}</span></td>
+        <td><span class="pill ${freshness(i).cls}">${freshness(i).label}</span></td></tr>`).join("")}</tbody>
+    </table></div>` : `<div class="flag ok">Все инициативы обновлялись недавно.</div>`}
+
+  <h3 class="mt">Чемпионы без движения 30+ дней</h3>
+  ${(() => {
+    // Метрика «активность чемпионов» должна иметь адресата: руководитель видит,
+    // кто именно из реестра его подразделения молчит — и почему
+    const silent = ROSTER.filter(c => c.dept === state.dept).map(c => {
+      const own = list.filter(i => i.champ === c.name);
+      if (!own.length) return { n: c.name, why: "не завёл ни одной инициативы" };
+      const d = Math.min(...own.map(i => days(i.updatedAt)));
+      return d > 30 ? { n: c.name, why: `не обновлял данные ${d} дн.` } : null;
+    }).filter(Boolean);
+    return silent.length
+      ? `<div class="flag">${silent.map(s => `<b>${esc(s.n)}</b> — ${s.why}`).join(" · ")}</div>`
+      : `<div class="flag ok">Все чемпионы подразделения активны.</div>`;
+  })()}
+
+  <h3 class="mt">Распределение по стадиям</h3>
+  <div class="card">${counts.map(c=>`
+    <div class="srow${c.n ? " click" : ""}"${c.n ? ` data-stage="${esc(c.s)}" title="показать инициативы этой стадии"` : ""}
+      style="${state.leadStage===c.s ? "font-weight:700" : ""}">
+      <div class="sname">${c.s}${state.leadStage===c.s ? " ✓" : ""}</div>
+      <div class="stagebar" style="width:${c.n/max*420}px"></div>
+      <div class="num" style="width:26px">${c.n}</div></div>`).join("")}
+    ${state.leadStage ? `<div style="margin-top:8px"><button class="ghost sm" data-stageclear>Показать все стадии</button></div>` : ""}
+  </div>
+
+  <h3 class="mt">Все инициативы подразделения${state.leadStage ? ` · ${esc(state.leadStage)}` : ""}</h3>
+  ${table(state.leadStage ? list.filter(i=>i.stage===state.leadStage) : list, false)}
+  ${state.editing ? editForm() : ""}
+  ${viewCard(DATA.find(x => x.id === state.viewing))}`;
+}
+
+/* ---------- портфель PM ---------- */
+function viewPm(){
+  // Движение за 30 дней — ответ на боль «видно только сейчас, динамики нет»
+  const WIN = 30;
+  const isNew30 = i => days(i.createdAt) <= WIN;
+  const isMoved30 = i => days(i.stageSince) <= WIN && days(i.createdAt) > WIN;
+  const isConfirmed30 = i => i.stage === "эффект подтверждён" && days(i.stageSince) <= WIN;
+  const MOVE = {
+    new:       { label: "новые за 30 дней", test: isNew30 },
+    moved:     { label: "переход на новую стадию за 30 дней", test: isMoved30 },
+    confirmed: { label: "подтверждены за 30 дней", test: isConfirmed30 },
+  };
+
+  let list = DATA.slice();
+  if (state.pmMove) list = list.filter(MOVE[state.pmMove].test);
+  if (state.filterStage !== "все") list = list.filter(i => i.stage === state.filterStage);
+  if (state.filterDept !== "все") list = list.filter(i => i.dept === state.filterDept);
+  if (state.onlyStale) list = list.filter(i => days(i.updatedAt) >= STALE_WARN);
+  list.sort((a,b) => score(b) - score(a));
+
+  const all = DATA, act = all.filter(activ);
+  const claimed = act.reduce((a,i)=>a+claimedYear(i),0);
+  const confirmed = act.reduce((a,i)=>a+confirmedYear(i),0);
+  const run = act.reduce((a,i)=>a+runYear(i),0);
+  const staleShare = act.length ? Math.round(act.filter(i=>days(i.updatedAt)>=STALE_WARN).length / act.length * 100) : 0;
+  const activeChamps = new Set(all.map(i => i.champ)).size;
+
+  const confirmedShare = claimed > 0 ? Math.round(confirmed/claimed*100) : 0;
+
+  return `
+  ${header()}
+  <h2>Портфель программы</h2>
+  <div class="grid">
+    <div class="kpi hero ${confirmed-run>0?"good":"bad"}"><div class="v">${money(confirmed-run)} ₽</div>
+      <div class="l">нетто-факт: подтверждённый эффект − сопровождение</div></div>
+    <div class="kpi"><div class="v good">${money(confirmed)} ₽</div>
+      <div class="l">подтверждённый — ${confirmedShare}% от заявленного</div></div>
+    <div class="kpi"><div class="v ${staleShare>30?"alert":"good"}">${staleShare}%</div>
+      <div class="l">данных старше ${STALE_WARN} дней</div></div>
+    <div class="kpi soft"><div class="v">${money(claimed)} ₽</div><div class="l">заявленный эффект, год</div></div>
+    <div class="kpi soft"><div class="v">${money(run)} ₽</div><div class="l">сопровождение, год</div></div>
+    <div class="kpi soft"><div class="v">${act.length}</div><div class="l">активных инициатив (+${all.length-act.length} остановл.)</div></div>
+    <div class="kpi soft"><div class="v">${activeChamps} из ${ROSTER.length}</div>
+      <div class="l">чемпионов ведут хотя бы одну инициативу</div></div>
+  </div>
+
+  <h3 class="mt">Движение за 30 дней</h3>
+  <div class="grid move">
+    <div class="kpi click ${state.pmMove==="new"?"on":""}" data-move="new" title="создано за последние 30 дней">
+      <div class="v">${act.filter(isNew30).length}</div><div class="l">новые за 30 дней</div></div>
+    <div class="kpi click ${state.pmMove==="moved"?"on":""}" data-move="moved">
+      <div class="v">${act.filter(isMoved30).length}</div><div class="l">переход на новую стадию за 30 дней</div></div>
+    <div class="kpi click ${state.pmMove==="confirmed"?"on":""}" data-move="confirmed" title="эффект подтверждён замером за последние 30 дней">
+      <div class="v">${act.filter(isConfirmed30).length}</div><div class="l">подтверждены за 30 дней</div></div>
+  </div>
+
+  <h3 class="mt">По подразделениям</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Подразделение</th><th class="num">Активных</th><th class="num">Заявлено ₽/год</th>
+      <th class="num">Подтверждено ₽/год</th><th class="num" title="подтверждённый эффект минус сопровождение">Нетто-факт ₽/год</th><th class="num">Устаревших</th></tr></thead>
+    <tbody>${DEPTS.map(d => {
+      const grp = act.filter(i => i.dept === d);
+      const cl = grp.reduce((a,i)=>a+claimedYear(i),0), cf = grp.reduce((a,i)=>a+confirmedYear(i),0),
+            rn = grp.reduce((a,i)=>a+runYear(i),0),
+            st = grp.filter(i=>days(i.updatedAt)>=STALE_WARN).length;
+      return `<tr class="row click" data-dept="${esc(d)}" title="показать инициативы подразделения">
+        <td>${esc(d)}</td><td class="num">${grp.length}</td><td class="num">${money(cl)}</td>
+        <td class="num">${cf?money(cf):"—"}</td><td class="num">${money(cf-rn)}</td>
+        <td class="num">${st?`<span class="pill ${st>2?"bad":"warn"}">${st}</span>`:"0"}</td></tr>`;
+    }).join("")}</tbody>
+  </table></div>
+
+  <h3 class="mt">Весь портфель</h3>
+  <div class="bar">
+    <label class="muted">Стадия</label>
+    <select id="fstage">${["все",...STAGES].map(s=>`<option ${s===state.filterStage?"selected":""}>${s}</option>`).join("")}</select>
+    <label class="muted">Подразделение</label>
+    <select id="fdept">${["все",...DEPTS].map(d=>`<option ${d===state.filterDept?"selected":""}>${d}</option>`).join("")}</select>
+    <label class="muted"><input type="checkbox" id="fstale" ${state.onlyStale?"checked":""}> только устаревшие</label>
+    ${state.pmMove ? `<button class="ghost sm" data-move-clear>показаны: ${MOVE[state.pmMove].label} ✕</button>` : ""}
+    <span class="muted spacer" title="критерий виден всем до подачи — подача не лотерея">приоритет = часы/мес × уверенность ÷ трудозатраты</span>
+  </div>
+  ${table(list, false)}
+  ${viewCard(DATA.find(x => x.id === state.viewing))}`;
+}
+
+/* ---------- карточка просмотра: доступна из любой роли кликом по строке ----------
+   Правка — только у владельца-чемпиона; здесь чтение: поля, экономика, песочница
+   с телеметрией и полная история изменений. */
+function viewCard(i){
+  if (!i) return "";
+  const f = freshness(i);
+  const sb = i.sandbox, t = sb ? telemetry(i) : null;
+  return `
+  <div class="card" id="viewcard">
+    <div class="h2row"><h3 class="form-h">${esc(i.title)}
+      <span class="pill">${i.stage}</span>
+</h3>
+      <span class="spacer"></span>
+      ${state.role === "lead" ? `<button class="ghost sm" data-leadedit="${i.id}">Редактировать</button>` : ""}
+      ${state.role === "lead" && i.stage !== "остановлена" ? `<button class="ghost sm" data-stop="${i.id}">Остановить</button>` : ""}
+      <button class="ghost sm" data-closeview>Закрыть</button></div>
+    <div class="two" style="margin-top:12px">
+      <div class="kv">
+        <dt>Подразделение</dt><dd>${esc(i.dept)} · ${esc(i.champ)}</dd>
+        <dt>Проблема</dt><dd>${esc(i.problem) || "—"}</dd>
+        <dt>Оценка эффекта</dt><dd>${i.effectType === "другой"
+          ? `${esc(i.effectDesc || "прямая оценка")} · ${i.effectHours} ч/мес (эквивалент)`
+          : `${i.ops} операций/мес × (${i.minBefore}−${i.minAfter}) мин`}</dd>
+        <dt>ИИ · данные</dt><dd>${esc(i.model)} · ${esc(i.dataClass)}</dd>
+        <dt>Метрика качества</dt><dd>${esc(i.quality)}${i.golden?" · есть проверочный набор":""}</dd>
+        <dt>Обновлено</dt><dd>${f.label} · на стадии ${i.stageSince?days(i.stageSince):"—"} дн.</dd>
+      </div>
+      <div class="kv">
+        <dt>Заявленный эффект</dt><dd>${money(claimedYear(i))} ₽/год</dd>
+        <dt>Подтверждённый</dt><dd>${i.confirmedHours?money(confirmedYear(i))+" ₽/год ("+i.confirmedHours+" ч/мес)":"замера ещё не было"}</dd>
+        <dt>Сопровождение</dt><dd>${money(runYear(i))} ₽/год <span class="muted">— считает
+          платформа: расход ресурсов${i.model !== "Нет" ? " и модели" : ""}, чемпион не вводит</span></dd>
+        <dt>Нетто-прогноз</dt><dd>${money(nettoYear(i))} ₽/год <span class="muted">— от заявленного эффекта</span></dd>
+        <dt>Следующий шаг</dt><dd>≈ ${money(launchCost(i))} ₽ (${i.effort} ч/д команды)</dd>
+        <dt>Приоритет</dt><dd>${score(i).toFixed(1)}</dd>
+      </div>
+    </div>
+    ${sb ? `<div class="sbx-card">
+      <h4 class="sbx-h">Песочница · <span class="pill ok">${esc(sb.slug)}</span></h4>
+      <div class="tel">
+        <div class="tel-k">Стек</div><div class="tel-v">${t.stack}</div><div class="tel-s">Dockerfile / compose</div>
+        <div class="tel-k">Последний деплой</div><div class="tel-v">${t.deployDays===0?"сегодня":t.deployDays+" дн. назад"} · ${t.deploys30} за 30 дней</div><div class="tel-s">CI</div>
+        <div class="tel-k">Пользователи за 7 дней</div><div class="tel-v">${t.uniq} (${t.visits} посещений)</div><div class="tel-s">журнал SSO-прокси</div>
+        ${i.model !== "Нет" ? `<div class="tel-k">Токены за месяц</div><div class="tel-v">${money(t.tokens)} из ${money(t.tokenBudget)}</div><div class="tel-s">журнал LLM-шлюза</div>` : ""}
+      </div>
+    </div>` : ""}
+    ${state.stopping === i.id ? `
+    <div class="sbx-card" id="stopform">
+      <h4 class="sbx-h">Остановка инициативы — решение руководителя</h4>
+      <div class="hint" style="margin-bottom:8px">работает на любой стадии: у воронки должны быть
+        отрицательные исходы, иначе она показывает только рост</div>
+      <div class="f"><label>Причина остановки</label>
+        <input id="stop-reason" placeholder="например: процесс меняется в Q4 — эффект не ожидается"></div>
+      <div style="display:flex;gap:9px">
+        <button class="primary" data-stop-confirm="${i.id}">Остановить</button>
+        <button class="ghost" data-stop-cancel>Отмена</button>
+      </div>
+    </div>` : ""}
+    <div class="histwrap">
+      <div class="muted" style="font-size:12.5px;margin-bottom:4px">История — все записи</div>
+      <div style="max-height:220px;overflow:auto">
+        ${i.history.map(h=>`<div class="hist">${h.d} — ${esc(h.t)}</div>`).join("") || '<div class="hist">записей нет</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- общая таблица ---------- */
+function table(list, mine){
+  if (!list.length) return `<div class="flag">Ничего не найдено.</div>`;
+  const cands = mine ? committeeCandidates() : null;
+  return `<div class="tablewrap"><table>
+    <thead><tr><th class="num" title="приоритет = часы/мес × уверенность ÷ трудозатраты команды">Приор.</th><th>Инициатива</th>${mine?"":"<th>Подразделение · чемпион</th>"}
+        <th>Стадия</th><th class="num" title="дней в текущей стадии">На стадии</th><th class="num" title="сэкономленных часов в месяц по базовому уровню">Часы/мес</th><th class="num">Эффект ₽/год</th>
+        <th title="метрика качества AI-решения: чем измеряется результат; без неё инициатива не идёт дальше прототипа">Метрика</th><th title="дней с последнего обновления: жёлтый — больше ${STALE_WARN}, красный — больше ${STALE_BAD}">Обновлено</th>${mine?"<th></th>":""}</tr></thead>
+    <tbody>${list.map(i => { const f = freshness(i); return `
+      <tr class="row${mine?"":" click"}"${mine?"":` data-view="${i.id}"`}>
+        <td class="num prio">${score(i).toFixed(1)}</td>
+        <td class="tcell"><div class="tname">${esc(i.title)}</div><div class="tsub">${i.id}${i.sandbox?' · <span class="sbx" title="есть песочница">'+esc(i.sandbox.slug)+'</span>':""}</div></td>
+        ${mine?"":`<td>${esc(i.dept)}<div class="tsub">${esc(i.champ)}</div></td>`}
+        <td><span class="pill">${i.stage}</span>${cands && cands.has(i.id)?' <span class="pill ok" title="в шорт-листе повестки ближайшего комитета">кандидат комитета</span>':""}</td>
+        <td class="num">${i.stageSince ? days(i.stageSince) + " дн." : "—"}</td>
+        <td class="num">${Math.round(hoursMonth(i))}</td>
+        <td class="num">${money(claimedYear(i))}${i.confirmedHours?`<div class="tsub good">${money(confirmedYear(i))} подтв.</div>`:""}</td>
+        <td>${i.quality==="не определена"?'<span class="pill warn" title="без метрики качества инициатива не проходит дальше прототипа">не задана</span>':`<span class="pill ok" title="${esc(i.quality)}${i.golden?" · есть проверочный набор":""}">задана</span>`}</td>
+        <td><span class="pill ${f.cls}" title="${f.label}">${days(i.updatedAt)} дн.</span></td>
+        ${mine?`<td><button class="ghost sm" data-open="${i.id}">Править</button></td>`:""}
+      </tr>`}).join("")}</tbody>
+  </table></div>`;
+}
+
+/* ---------- форма правки ---------- */
+function editForm(){
+  const isNew = state.editing === "new";
+  const i = isNew
+    ? { id:"—", title:"", dept: ROSTER.find(c=>c.name===state.champ)?.dept || DEPTS[0], champ: state.champ,
+        stage:"идея", problem:"", ops:1000, minBefore:15, minAfter:3,
+        effectType:"экономия времени", effectDesc:"", effectHours:0,
+        conf:0.5, effort:5, runCost:0,
+        model: "Нет", dataClass: DATACLASS[1],
+        quality:"не определена", golden:false, confirmedHours:0, history:[] }
+    : DATA.find(x => x.id === state.editing);
+  if (!i) return "";
+  const isTime = i.effectType !== "другой";
+
+  return `
+  <div class="card form" id="form">
+    <h3 class="form-h">${isNew ? "Новая инициатива" : "Правка · " + i.id}</h3>
+    <div class="fs"><div class="fs-h">Основное</div>
+    <div class="f"><label>Название</label><input id="e-title" value="${esc(i.title)}"></div>
+    <div class="f"><label>Какую проблему закрываем</label><textarea id="e-problem">${esc(i.problem)}</textarea></div>
+    </div>
+    <div class="fs"><div class="fs-h">Оценка эффекта</div>
+    <div class="f"><label>Тип эффекта</label>
+      <select id="e-efftype">${["экономия времени","другой"].map(t=>`<option ${t===i.effectType?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div id="eff-time" style="${isTime?"":"display:none"}">
+      <div class="two">
+        <div class="f"><label>Операций в месяц</label><input id="e-ops" type="number" value="${i.ops}"></div>
+        <div class="f"><label>Время операции до автоматизации, мин</label><input id="e-mb" type="number" value="${i.minBefore}"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label>Время операции после автоматизации, мин</label><input id="e-ma" type="number" value="${i.minAfter}"></div>
+        <div class="f"><label>&nbsp;</label><div class="hint" id="calc" style="font-size:13px"></div></div>
+      </div>
+    </div>
+    <div id="eff-other" style="${isTime?"display:none":""}">
+      <div class="f"><label>Как можно измерить эффект</label><textarea id="e-effdesc">${esc(i.effectDesc||"")}</textarea></div>
+      <div class="f"><label>Оценка эффекта, часов/мес в эквиваленте</label>
+        <input id="e-effhours" type="number" value="${i.effectHours||0}">
+        <div class="hint">согласуйте оценку с AI-центром — она участвует в приоритете наравне с расчётной</div></div>
+    </div>
+    <div class="f"><label>Насколько вы уверены в этих цифрах</label>
+      <select id="e-conf">${[[0.2,"0.2 — прикидка на глаз"],[0.5,"0.5 — обсуждено с исполнителями процесса"],[0.8,"0.8 — оценено по выборке реальных случаев"],[1.0,"1.0 — измерено"]].map(([c,l])=>`<option value="${c}" ${c===i.conf?"selected":""}>${l}</option>`).join("")}</select>
+      <div class="hint">входит в приоритет как множитель</div></div>
+    </div>
+    <div class="fs"><div class="fs-h">Стадия и трудозатраты</div>
+    <div class="two">
+      <div class="f"><label>Стадия</label>
+        <select id="e-stage" ${DECIDED_STAGES.includes(i.stage) ? "disabled" : ""}>${STAGES
+          .filter(s => !DECIDED_STAGES.includes(s) || s === i.stage)
+          .map(s=>`<option ${s===i.stage?"selected":""}>${s}</option>`).join("")}</select>
+        <div class="hint">${DECIDED_STAGES.includes(i.stage)
+          ? "стадия выставлена решением руководителя (замер или остановка) — вручную не меняется"
+          : "«идея» — статус черновика, нет ожидания точных цифр"}</div></div>
+      <div class="f"><label>Примерные трудозатраты, ч/д</label><input id="e-effort" type="number" value="${i.effort}">
+        <div class="hint">рабочих дней команды от текущего состояния
+          до следующего этапа; ≈ ${money(i.effort*COST_DAY)} ₽</div></div>
+    </div>
+    </div>
+    <div class="fs"><div class="fs-h">Качество</div>
+    <div class="f"><label>Метрика качества</label>
+      <input id="e-quality" list="q-examples" value="${i.quality==="не определена"?"":esc(i.quality)}"
+        placeholder="например: доля черновиков, принятых без правок; порог 70%">
+      <datalist id="q-examples">${QUALITY.filter(q=>q!=="не определена").map(q=>`<option value="${esc(q)}">`).join("")}</datalist>
+      <div class="hint">чем измеряется, что решение работает; без метрики инициатива
+        не проходит дальше прототипа</div></div>
+    <div class="f">
+      <label class="inline"><input type="checkbox" id="e-golden" ${i.golden?"checked":""}>
+        <span>Есть набор примеров с заранее известным правильным ответом</span></label>
+      <div class="hint">На таком наборе качество можно перепроверить в любой момент — например,
+        когда поменяется модель. Без него «работает хорошо» проверить нечем.</div>
+    </div>
+    </div>
+    <div class="fs"><div class="fs-h">Использование ИИ и данные</div>
+    <div class="two">
+      <div class="f"><label>Использование ИИ в решении</label>
+        <select id="e-model">${MODELS.map(m=>`<option ${m===i.model?"selected":""}>${esc(m)}</option>`).join("")}</select>
+        <div class="hint">нужно для перепроверки качества при смене модели</div></div>
+      <div class="f"><label>Какие данные обрабатывает</label>
+        <select id="e-dataclass">${DATACLASS.map(d=>`<option ${d===i.dataClass?"selected":""}>${esc(d)}</option>`).join("")}</select>
+        <div class="hint">класс данных определяет, какие модели доступны решению в среде исполнения</div></div>
+    </div>
+    </div>
+    <div class="formbar">
+      <button class="primary" id="save">Сохранить</button>
+      <button class="ghost" id="cancel">Отмена</button>
+      ${isNew?"":`<button class="link spacer" id="del">Удалить</button>`}
+    </div>
+    ${!isNew ? sandboxBlock(i) : ""}
+    ${!isNew && i.history.length ? `<div class="histwrap">
+      <div class="tel-cap">История</div>
+      ${i.history.slice(0,6).map(h=>`<div class="hist">${h.d} — ${esc(h.t)}</div>`).join("")}
+    </div>` : ""}
+  </div>`;
+}
+
+/* Телеметрия песочницы: то, что платформа знает сама, без ввода человеком.
+   В демо генерируется детерминированно из имени; в целевой версии источники:
+   CI (деплой, сборка, прогон кейсов), журнал SSO-прокси (заходы), LLM-шлюз (токены). */
+function telemetry(i){
+  let h = 0; for (const c of i.sandbox.slug) h = (h*31 + c.charCodeAt(0)) % 997;
+  const age = days(i.sandbox.created);   // у свежей песочницы не может быть истории деплоев и заходов
+  const uniq = age === 0 ? 1 : 3 + h % 25;
+  const BASES = ["python:3.12 · FastAPI","node:22 · Express","python:3.12 · Streamlit"];
+  return {
+    stack: BASES[h % 3] + (i.sandbox.db ? " + PostgreSQL" : ""),
+    deployDays: Math.min(h % 7, age),
+    deploys30: age === 0 ? 1 : Math.min(2 + h % 14, age * 2),   // частота обновлений: живой сервис или заброшен
+    uniq, visits: age === 0 ? 1 : uniq * (3 + h % 9),
+    tokens: age === 0 ? 0 : (20 + h % 180) * 1000, tokenBudget: 500000,
+    golden: i.golden ? 85 + h % 14 : null,
+  };
+}
+
+/* ---------- песочница: заявка из карточки инициативы ----------
+   Демонстрация связки портфеля со средой исполнения: руками заполняются три поля,
+   остальное (функция, класс данных, инициатива) платформа уже знает из карточки. */
+function sandboxBlock(i){
+  const sb = i.sandbox;
+  if (sb) {
+    const left = SBX_DAYS - days(sb.created) + (sb.extendedDays || 0);
+    const isFlow = sb.type === SBX_TYPES[1];
+    return `
+    <div class="sbx-card">
+      <h3 class="sbx-h">Песочница <span class="pill ok">${esc(sb.slug)}</span></h3>
+      <div class="kv">
+        ${isFlow
+          ? `<dt>Сценарий</dt><dd>живёт в общем n8n: <span class="muted">n8n.company.ru/workflow/${esc(sb.slug)}</span></dd>`
+          : `<dt>Адрес</dt><dd><b>https://${esc(sb.slug)}.ai-sandbox.company.ru</b> — сервис будет доступен через несколько минут после деплоя</dd>
+             <dt>Репозиторий</dt><dd><span class="muted">git clone git@git.company.ru:sandbox/${esc(sb.slug)}.git</span></dd>
+             <dt>Для ассистента</dt><dd>скопируйте целиком: <span class="muted">«Склонируй git@git.company.ru:sandbox/${esc(sb.slug)}.git,
+               открой папку ${esc(sb.slug)}, прочитай ПРАВИЛА.md и действуй по нему: разверни сервис
+               и проверь, что https://${esc(sb.slug)}.ai-sandbox.company.ru отвечает»</span>
+               <div class="hint">доступ к git и платформе у ассистента уже есть: он работает
+               на вашей машине под вашим персональным токеном, настроенным один раз
+               при подключении к платформе</div></dd>`}
+        <dt>База данных</dt><dd>${sb.db ? `создана: ${esc(sb.slug.replace(/-/g,"_"))}` : "не запрашивалась"}</dd>
+        <dt>Срок</dt><dd>${left > 0 ? `ещё ${left} дн.` : "истёк — будет заморожена"} (создана ${sb.created})</dd>
+      </div>
+      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer;font-size:12.5px">Как это устроено внутри</summary>
+        <div class="hint" style="margin-top:6px">
+          <p style="margin:0 0 6px"><b>Создание.</b> Заявка — это коммит файла параметров
+            в инфраструктурный репозиторий: прав в кластере нет ни у портала, ни у вас.
+            По коммиту GitLab CI создаёт репозиторий из шаблона (Dockerfile, пайплайн,
+            ПРАВИЛА.md для ассистента), базу с отдельной ролью (если запрошена)
+            и секреты — они попадают в окружение сервиса напрямую.</p>
+          <p style="margin:0 0 6px"><b>Деплой.</b> Push в репозиторий → сборка образа →
+            деплой контейнера. Traefik подхватывает адрес по имени сервиса, вход
+            сотрудников — через корпоративный SSO, поэтому «кто и когда заходил»
+            видно без настройки.</p>
+          <p style="margin:0 0 6px"><b>Ассистент.</b> Работает на вашей машине под
+            отдельным токеном. В работающий сервис ходит через MCP-сервер платформы —
+            узкий набор инструментов: статус, логи, перезапуск своего сервиса. Доступа
+            к серверу и чужим сервисам у него нет. Все исправления — через изменение
+            кода и новый деплой.</p>
+          <p style="margin:0 0 6px"><b>Модели.</b> Если решение использует ИИ, все вызовы
+            идут через LLM-шлюз: ключи провайдеров живут только в нём, расход токенов
+            записывается в журнал и попадает в сопровождение инициативы, персональные
+            данные маршрутизируются только в локальные модели.</p>
+          <p style="margin:0"><b>Телеметрия.</b> Деплои и сборки — из CI, посещения —
+            из журнала SSO-прокси, расход — из шлюза. Карточка заполняется сама.</p>
+        </div></details>
+      ${(() => { const t = telemetry(i); return `
+      <div class="tel-wrap">
+        <div class="tel-cap">Телеметрия — автоматический сбор данных</div>
+        <div class="tel">
+          <div class="tel-hd">Метрика</div><div class="tel-hd">Значение</div><div class="tel-hd">Источник</div>
+          <div class="tel-k">Стек</div><div class="tel-v">${t.stack}</div><div class="tel-s">Dockerfile / compose</div>
+          <div class="tel-k">Последний деплой</div><div class="tel-v">${t.deployDays === 0 ? "сегодня" : t.deployDays + " дн. назад"} · сборка зелёная</div><div class="tel-s">CI</div>
+          <div class="tel-k">Деплоев за 30 дней</div><div class="tel-v">${t.deploys30}<span class="muted">${t.deploys30 >= 8 ? " — сервис активно развивается" : t.deploys30 <= 3 ? " — редкие обновления" : ""}</span></div><div class="tel-s">CI</div>
+          <div class="tel-k">Пользователи за 7 дней</div><div class="tel-v">${t.uniq} <span class="muted">(${t.visits} посещений)</span></div><div class="tel-s">журнал SSO-прокси</div>
+          ${i.model !== "Нет" ? `<div class="tel-k">Токены за месяц</div><div class="tel-v">${money(t.tokens)} <span class="muted">из ${money(t.tokenBudget)} бюджета</span></div><div class="tel-s">журнал LLM-шлюза</div>` : ""}
+          ${t.golden !== null ? `<div class="tel-k">Проверочные кейсы</div><div class="tel-v">${t.golden}% верных на последнем прогоне</div><div class="tel-s">пайплайн CI</div>` : ""}
+        </div>
+      </div>`; })()}
+      <div class="sbx-act"><button class="ghost" data-sbx-extend="${i.id}">Продлить на ${SBX_DAYS} дней</button></div>
+    </div>`;
+  }
+  if (state.sandboxFor !== i.id)
+    return `<div class="sbx-cta">
+      <button class="ghost" data-sbx-open="${i.id}">Заявка на песочницу</button>
+      <span class="hint">среда исполнения для этой инициативы: руками — три поля, остальное платформа знает из карточки</span>
+    </div>`;
+  const suggested = `${DEPT_SLUG[i.dept] || "app"}-${i.id.toLowerCase()}`;
+  return `
+  <div class="sbx-card" id="sbxform">
+    <h3 class="sbx-h">Заявка на песочницу</h3>
+    <div class="two">
+      <div class="f"><label>Имя сервиса (латиницей, станет адресом)</label>
+        <input id="sb-slug" value="${suggested}">
+        <div class="hint">схема «подразделение-приложение»: это же имя станет адресом и именем в каталоге</div></div>
+      <div class="f"><label>Тип</label>
+        <select id="sb-type">${SBX_TYPES.map(t=>`<option>${t}</option>`).join("")}</select></div>
+    </div>
+    <div class="f"><label class="inline"><input type="checkbox" id="sb-db" checked>
+      <span>Нужна база данных (отдельная схема и роль в общем PostgreSQL)</span></label></div>
+    <div class="kv" style="margin-bottom:10px">
+      <dt>Подразделение</dt><dd>${esc(i.dept)} — из карточки инициативы</dd>
+      <dt>Класс данных</dt><dd>${esc(i.dataClass)} — из карточки${i.model !== "Нет" ? "; определяет доступные маршруты LLM-шлюза" : ""}</dd>
+      <dt>Инициатива</dt><dd>«${esc(i.title)}» (${i.id}) — песочница привязывается к ней${i.model !== "Нет" ? "; расход токенов попадёт в её сопровождение" : ""}</dd>
+      <dt>Срок</dt><dd>${SBX_DAYS} дней, продление кнопкой</dd>
+    </div>
+    <div class="formbar">
+      <button class="primary" data-sbx-create="${i.id}">Создать песочницу</button>
+      <button class="ghost" data-sbx-cancel>Отмена</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- события ---------- */
+function bind(){
+  const on = (id, ev, fn) => { const e = document.getElementById(id); if (e) e[ev] = fn; };
+
+  on("role","onchange", e => { state.role = e.target.value; state.editing = null; state.sandboxFor = null; state.viewing = null; state.measuring = null; state.leadStage = null; state.pmMove = null; render(); });
+  on("who","onchange",  e => { state.champ = e.target.value; state.editing = null; state.sandboxFor = null; state.viewing = null; render(); });
+  on("dept","onchange", e => { state.dept = e.target.value; state.viewing = null; state.measuring = null; state.leadStage = null; render(); });
+
+  document.querySelectorAll("[data-stage]").forEach(r =>
+    r.onclick = () => { state.leadStage = state.leadStage === r.dataset.stage ? null : r.dataset.stage; render(); });
+  document.querySelectorAll("[data-stageclear]").forEach(b =>
+    b.onclick = () => { state.leadStage = null; render(); });
+
+  document.querySelectorAll("[data-move]").forEach(t =>
+    t.onclick = () => { state.pmMove = state.pmMove === t.dataset.move ? null : t.dataset.move; render();
+      if (state.pmMove) document.getElementById("fstage")?.scrollIntoView({behavior:"smooth", block:"center"}); });
+  document.querySelectorAll("[data-move-clear]").forEach(b =>
+    b.onclick = () => { state.pmMove = null; render(); });
+  on("fdept","onchange", e => { state.filterDept = e.target.value; render(); });
+
+  document.querySelectorAll("[data-view]").forEach(r =>
+    r.onclick = () => { state.viewing = r.dataset.view; render();
+      document.getElementById("viewcard")?.scrollIntoView({behavior:"smooth", block:"center"}); });
+
+  document.querySelectorAll("[data-closeview]").forEach(b =>
+    b.onclick = ev => { ev.stopPropagation(); state.viewing = null; render(); });
+
+  document.querySelectorAll("[data-dept]").forEach(r =>
+    r.onclick = () => { state.filterDept = r.dataset.dept; render();
+      document.getElementById("fdept")?.scrollIntoView({behavior:"smooth", block:"center"}); });
+  on("reset","onclick", resetAll);
+  // Форма открывается с начала и с курсором в названии — не с середины
+  const openForm = id => { state.editing = id; render();
+    document.getElementById("form")?.scrollIntoView({behavior:"smooth", block:"start"});
+    document.getElementById("e-title")?.focus({preventScroll:true}); };
+
+  on("new","onclick",   () => openForm("new"));
+
+  document.querySelectorAll("[data-new]").forEach(b =>
+    b.onclick = () => openForm("new"));
+  on("fstage","onchange", e => { state.filterStage = e.target.value; render(); });
+  on("fstale","onchange", e => { state.onlyStale = e.target.checked; render(); });
+
+  document.querySelectorAll("[data-open]").forEach(b =>
+    b.onclick = () => openForm(b.dataset.open));
+
+  // Руководитель правит из карточки просмотра — та же форма, что у чемпиона
+  document.querySelectorAll("[data-leadedit]").forEach(b =>
+    b.onclick = () => { state.viewing = null; openForm(b.dataset.leadedit); });
+
+  // Остановка на любой стадии — решение руководителя с обязательной причиной:
+  // иначе отрицательный исход был бы только у «внедрено» (через замер), и воронка врала бы
+  document.querySelectorAll("[data-stop]").forEach(b =>
+    b.onclick = () => { state.stopping = b.dataset.stop; render();
+      document.getElementById("stopform")?.scrollIntoView({behavior:"smooth", block:"center"});
+      document.getElementById("stop-reason")?.focus({preventScroll:true}); });
+
+  document.querySelectorAll("[data-stop-cancel]").forEach(b =>
+    b.onclick = () => { state.stopping = null; render(); });
+
+  document.querySelectorAll("[data-stop-confirm]").forEach(b =>
+    b.onclick = () => { const i = DATA.find(x=>x.id===b.dataset.stopConfirm);
+      const reason = document.getElementById("stop-reason").value.trim();
+      if (!reason) { alert("Остановка — решение руководителя: укажите причину, она попадёт в историю инициативы."); return; }
+      i.stage = "остановлена";
+      i.stageSince = iso(TODAY);
+      touch(i, `остановлена решением руководителя (${reason})`);
+      state.stopping = null;
+      render(); });
+
+  document.querySelectorAll("[data-ok]").forEach(b =>
+    b.onclick = () => { const i = DATA.find(x=>x.id===b.dataset.ok);
+      touch(i, "чемпион подтвердил актуальность данных"); render(); });
+
+  // «Подтвердить эффект» открывает форму замера — не слепой ввод одного числа
+  document.querySelectorAll("[data-confirm]").forEach(b =>
+    b.onclick = () => { state.measuring = b.dataset.confirm; render();
+      document.getElementById("mform")?.scrollIntoView({behavior:"smooth", block:"center"}); });
+
+  document.querySelectorAll("[data-mcancel]").forEach(b =>
+    b.onclick = () => { state.measuring = null; render(); });
+
+  document.querySelectorAll("[data-mconfirm]").forEach(b =>
+    b.onclick = () => { const i = DATA.find(x=>x.id===b.dataset.mconfirm);
+      // Поле пустое намеренно: предзаполненная заявленная цифра якорила бы замер
+      const raw = document.getElementById("m-hours").value.trim();
+      const val = Math.round(+raw);
+      if (raw === "" || !isFinite(val) || val < 0) {
+        alert("Введите фактические часы по результату замера — неотрицательное число."); return; }
+      const comment = document.getElementById("m-comment").value.trim();
+      const claimed = Math.round(hoursMonth(i));
+      i.confirmedHours = val;
+      i.stage = "эффект подтверждён";
+      i.stageSince = iso(TODAY);
+      touch(i, `руководитель подтвердил эффект по замеру: ${val} ч/мес (заявлено ${claimed})${comment ? " — " + comment : ""}`);
+      state.measuring = null;
+      render(); });
+
+  // Второй исход замера: эффект не подтвердился — остановка решением руководителя
+  document.querySelectorAll("[data-mreject]").forEach(b =>
+    b.onclick = () => { const i = DATA.find(x=>x.id===b.dataset.mreject);
+      const comment = document.getElementById("m-comment").value.trim();
+      if (!comment) { alert("Остановка — решение руководителя: укажите в комментарии, как проводился замер и почему эффект не подтвердился."); return; }
+      i.stage = "остановлена";
+      i.stageSince = iso(TODAY);
+      touch(i, `замер: эффект не подтвердился — остановлена решением руководителя (${comment})`);
+      state.measuring = null;
+      render(); });
+
+  document.querySelectorAll("[data-sbx-open]").forEach(b =>
+    b.onclick = () => { state.sandboxFor = b.dataset.sbxOpen; render();
+      const f = document.getElementById("sbxform"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); });
+
+  document.querySelectorAll("[data-sbx-cancel]").forEach(b =>
+    b.onclick = () => { state.sandboxFor = null; render(); });
+
+  document.querySelectorAll("[data-sbx-create]").forEach(b =>
+    b.onclick = () => {
+      const i = DATA.find(x=>x.id===b.dataset.sbxCreate);
+      const slug = document.getElementById("sb-slug").value.trim().toLowerCase();
+      if (!/^[a-z][a-z0-9-]{1,28}[a-z0-9]$/.test(slug)) {
+        alert("Имя: латиница, цифры и дефис, 3–30 символов, начинается с буквы."); return; }
+      if (DATA.some(x => x.sandbox && x.sandbox.slug === slug)) {
+        alert("Имя занято — оно должно быть уникальным во всей зоне."); return; }
+      i.sandbox = { slug, type: document.getElementById("sb-type").value,
+        db: document.getElementById("sb-db").checked, created: iso(TODAY), extendedDays: 0 };
+      state.sandboxFor = null;
+      touch(i, `создана песочница ${slug} (${i.sandbox.type})`);
+      render(); });
+
+  document.querySelectorAll("[data-sbx-extend]").forEach(b =>
+    b.onclick = () => { const i = DATA.find(x=>x.id===b.dataset.sbxExtend);
+      // Ворота продления: сервис живой — покажи зачем. Первые 30 дней — кредит доверия
+      if (!confirm(`Продление означает, что сервис живой. По правилам программы для продления нужна заполненная оценка эффекта — у вас: ${Math.round(hoursMonth(i))} ч/мес. Продлить на ${SBX_DAYS} дней?`)) return;
+      i.sandbox.extendedDays = (i.sandbox.extendedDays || 0) + SBX_DAYS;
+      touch(i, `песочница продлена на ${SBX_DAYS} дней`); render(); });
+
+  // Живой расчёт эффекта и переключатели формы
+  const calcEff = () => {
+    const el = document.getElementById("calc"); if (!el) return;
+    const ops = +document.getElementById("e-ops").value || 0;
+    const mb = +document.getElementById("e-mb").value || 0;
+    const ma = +document.getElementById("e-ma").value || 0;
+    const h = Math.max(0, ops * (mb - ma) / 60);
+    el.textContent = `Заявленный эффект: ${ops} × (${mb}−${ma}) мин ≈ ${Math.round(h)} ч/мес ≈ ${money(Math.round(h*12*RATE))} ₽/год`;
+  };
+  ["e-ops","e-mb","e-ma"].forEach(id => { const e = document.getElementById(id); if (e) e.oninput = calcEff; });
+  calcEff();
+  const tSel = document.getElementById("e-efftype");
+  if (tSel) tSel.onchange = () => { const time = tSel.value !== "другой";
+    document.getElementById("eff-time").style.display = time ? "" : "none";
+    document.getElementById("eff-other").style.display = time ? "none" : ""; };
+
+  on("cancel","onclick", () => { state.editing = null; state.sandboxFor = null; render(); });
+
+  on("del","onclick", () => {
+    if (!confirm("Удалить инициативу?")) return;
+    DATA = DATA.filter(x => x.id !== state.editing);
+    persist(); state.editing = null; render();
+  });
+
+  on("save","onclick", () => {
+    const v = id => document.getElementById(id).value;
+    const isNew = state.editing === "new";
+
+    // Сначала все проверки, и только потом — данные: отказ валидации
+    // не должен оставлять в портфеле полупустую или испорченную запись
+    const newStage = v("e-stage");
+    const newQuality = v("e-quality").trim() || "не определена";
+    // Гейт качества: выше прототипа — только с заданной метрикой
+    if (QUALITY_GATED.includes(newStage) && newQuality === "не определена") {
+      alert(`Стадия «${newStage}» требует метрики качества: без неё нечем проверить, что решение работает, и нечем перепроверить при смене модели. Заполните поле «Метрика качества».`);
+      return;
+    }
+    const next = {
+      title: v("e-title").trim() || "Без названия",
+      problem: v("e-problem").trim(),
+      stage: newStage,
+      conf: +v("e-conf"),
+      effectType: v("e-efftype"),
+      ops: Math.max(1, +v("e-ops")),
+      minBefore: Math.max(1, +v("e-mb")),
+      minAfter: Math.max(0, +v("e-ma")),
+      effectDesc: v("e-effdesc").trim(),
+      effectHours: Math.max(0, +v("e-effhours") || 0),
+      effort: Math.max(1, +v("e-effort")),
+      model: v("e-model"),
+      dataClass: v("e-dataclass"),
+      quality: newQuality,
+      golden: document.getElementById("e-golden").checked,
+    };
+    if (next.minAfter >= next.minBefore && next.effectType === "экономия времени") {
+      alert("Время «после» должно быть меньше времени «до» — иначе экономии нет."); return; }
+
+    let i;
+    if (isNew) {
+      const num = DATA.reduce((m,x)=>Math.max(m, +x.id.slice(3)), 0) + 1;
+      i = { id: "AI-" + String(num).padStart(3,"0"),
+            dept: ROSTER.find(c=>c.name===state.champ)?.dept || DEPTS[0],
+            champ: state.champ, confirmedHours: 0, runCost: 0,
+            createdAt: iso(TODAY), history: [] };
+      DATA.push(i);
+    } else {
+      i = DATA.find(x => x.id === state.editing);
+      // Сохранение без изменений — не обновление: иначе главная метрика
+      // «обновления вне недели комитета» накручивалась бы пустым кликом
+      if (Object.keys(next).every(k => i[k] === next[k])) {
+        state.editing = null; render(); return; }
+    }
+    const before = i.stage;
+    Object.assign(i, next);
+    if (isNew || before !== i.stage) i.stageSince = iso(TODAY);
+    touch(i, isNew ? "инициатива заведена" :
+      (before !== i.stage ? `стадия изменена: ${before} → ${i.stage}` : "данные обновлены"));
+    state.editing = null;
+    render();
+  });
+}
+
+/* ---------- запуск ---------- */
+function render(){
+  app.innerHTML = state.role === "champ" ? viewChamp()
+                : state.role === "lead"  ? viewLead()
+                : viewPm();
+  bind();
+}
+load();
+render();
+</script>
+</body>
+</html>
